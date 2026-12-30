@@ -1,0 +1,16 @@
+# Lingo server connection repair
+
+The deployed website and public session API returned HTTP 200, while the stable trial webhook returned HTTP 500. The ordinary unsigned Twilio webhook returned 403 as expected. The most likely cause is a missing or unreadable new D1 migration; the exact production database schema is not visible without your Cloudflare access. This patch adds an authenticated **Check server readiness** button and makes missing-schema failures actionable instead of a generic dashboard/server error. It also preserves the prior temporary trial route and normal signed webhook when the optional migrations are not yet installed.
+
+## Install
+1. Extract this combined ZIP. Merge `src`, `public`, `test`, `migrations` and `google-sheets` into the main Lingo folder. Replace matching files. Keep your existing `wrangler.jsonc`, public base URL and secret values.
+2. Run `npm test` (19 tests should pass).
+3. **Before deploying, run `npm run db:remote`**. Confirm Yes if asked. The migration list must include `0003_call_exports.sql` and `0004_stable_trial.sql` as applied. If a prior run already applied them, Wrangler says no migrations to apply. Do not create a second D1 database or reset any secret. If needed, check with `npx wrangler d1 migrations list lingo-db --remote`, using the existing project configuration and actual DB binding.
+4. Run `npm run deploy`. Refresh the deployed site with Ctrl+F5.
+5. In Integrations → Reusable private demo link → **Check server readiness**. If the new tables are ready, it reports that the server and database are ready with no phone call. Then use **Enable & copy stable link** and paste the private link once in Twilio Custom outbound Webhook URL. If you had already generated an enabled stable link, the same link is retained after this repair. Do not call if the check indicates missing migrations. If the status still shows missing or unreadable migrations, send only the migration names/status or an HTTP status code, no URLs containing keys or credentials.
+6. Use the fictional Sheets row check without using trial minutes or Sarvam tokens. If that succeeds, one controlled actual phone call can verify the complete workflow. No additional credentials or paid upgrade are needed for the stable URL; Google Sheets setup remains separate and is in GOOGLE-SHEETS-SETUP.md.
+
+## Retest evidence
+- 19 automated tests passed, including a regression with both added migrations absent. The diagnostic identifies both migration names; stable-link generation returns 409, malformed/absent credentials return 403, and a plausible private link returns a controlled 503 when the schema is unavailable. Prior temporary-link calls still work under the old schema.
+- Applied all four migrations to a fresh local D1 database using Wrangler. Ran the real local Cloudflare Workerd runtime over HTTP: dashboard and login HTTP 200, creation of a stable URL HTTP 200, two independent calls using the same URL HTTP 200, name + Telugu speech callback HTTP 200, independent Malayalam callback HTTP 200, revoked URL HTTP 403. These were synthetic webhook payloads with test-only credentials; no live calls, Sarvam credits, or real Sheets entries were used.
+- Cloudflare deploy dry run passed. Actual production migration and phone test are still required; do not assume this patch alone repaired the live Cloudflare database.

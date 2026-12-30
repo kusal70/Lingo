@@ -1,0 +1,8 @@
+# Copy to .dev.vars; generate your own strong values. Never commit .dev.vars.
+ADMIN_PASSWORD=REPLACE_WITH_A_LONG_UNIQUE_PASSWORD
+SESSION_SECRET=REPLACE_WITH_AT_LEAST_32_RANDOM_CHARACTERS
+# Live calls only when APP_MODE=live in wrangler.jsonc and the following are configured.
+SARVAM_API_KEY=
+TWILIO_AUTH_TOKEN=
+TWILIO_ACCOUNT_SID=
+PUBLIC_BASE_URL=

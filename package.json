@@ -1,0 +1,1 @@
+{"name":"lingo-receptionist","version":"1.0.0","private":true,"type":"module","scripts":{"dev":"wrangler dev","db:local":"wrangler d1 migrations apply lingo-db --local","db:remote":"wrangler d1 migrations apply lingo-db --remote","deploy":"wrangler deploy","test":"node --test test/*.test.js"},"devDependencies":{"wrangler":"^4.0.0"}}

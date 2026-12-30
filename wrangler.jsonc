@@ -1,0 +1,45 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "lingo-receptionist",
+	"main": "src/worker.js",
+	"compatibility_date": "2026-12-01",
+	"assets": {
+		"directory": "./public",
+		"binding": "ASSETS",
+		"run_worker_first": true
+	},
+	"vars": {
+		"APP_MODE": "live",
+		"RETENTION_DAYS": "30"
+	},
+	"d1_databases": [
+		{
+			"binding": "DB",
+			"database_name": "lingo-db",
+			"database_id": "177f02ea-0ba9-4e2b-b496-a17ba731a023",
+			"migrations_dir": "migrations"
+		},
+		
+	],
+	"durable_objects": {
+		"bindings": [
+			{
+				"name": "CALLS",
+				"class_name": "CallSession"
+			}
+		]
+	},
+	"migrations": [
+		{
+			"tag": "v1",
+			"new_sqlite_classes": [
+				"CallSession"
+			]
+		}
+	],
+	"triggers": {
+		"crons": [
+			"0 3 * * *"
+		]
+	}
+}
